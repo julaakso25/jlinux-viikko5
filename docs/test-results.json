@@ -1,22 +1,93 @@
 {
-  "tested_at": "Täydennä testauspäivä ja kellonaika",
-  "resources": "Täydennä RAM, käytettävissä oleva muisti mallin ollessa ladattu, levyn koko ja vapaa tila. Kerro mahdollisesta swapista tai instanssin koon muutoksesta.",
-  "ssh_policy": "Täydennä toteutunut SSH-ratkaisu ja varmista salasanakirjautumisen tila. Ohjeen ratkaisu: GitHubin ylläpitämä runner, A:n TCP/22 avoinna vaihtuville runner-osoitteille, vain avainkirjautuminen ja erillinen CI-avain. Ubuntu-tunnuksen sudo-oikeuksien vuoksi avain on ylläpito-oikeuksinen.",
-  "replication": "Tarkista B:ltä: aiemman viikon 4 asetuksissa replicate_do_table=jlweek2.counter. Jos tämä on yhä voimassa, jlweek5-tietokanta ei replikoidu B:lle. Älä merkitse asiaa tarkistetuksi ennen tarkistusta.",
-  "lesson": "Kirjoita yksi itse todettu ongelma ja sen ratkaisu tai asia, jonka opit.",
+  "tested_at": "29.11.2026. Selaintestien tarkkaa kellonaikaa ei kirjattu. Palvelintodisteet kerättiin klo 19.02.58 Suomen aikaa (UTC+2).",
+  "resources": "Palvelimen RAM on 7,6 GiB. Mallin ollessa ladattuna muistia oli käytössä 1,1 GiB, vapaana 5,7 GiB ja käytettävissä 6,4 GiB. Swap: 0 B. Juurilevyn koko on 77 G, käytetty tila 6,2 G ja vapaa tila 71 G. Malli qwen2.5:0.5b vie levyltä 397 MB, ja ollama ps näytti ladatun mallin kooksi 486 MB sekä suorittimeksi 100 % CPU. RAM-määrä oli myös ennen asennusta 7,6 GiB.",
+  "ssh_policy": "GitHub Actions julkaisee sovelluksen SSH-yhteydellä ubuntu-tunnuksella käyttäen erillistä CI-avainta. Yhteystiedot, yksityinen avain ja luotettu palvelimen host key säilytetään GitHub Actionsin salaisuuksissa SERVER_HOST, SERVER_USER, SSH_PRIVATE_KEY ja SSH_KNOWN_HOSTS. SSH kuuntelee portissa 22. Ubuntu-tunnuksen sudo-oikeuksien vuoksi CI-avain antaa ylläpito-oikeudet palvelimeen. Oma ylläpitoyhteys käyttää erillistä salalauseella suojattua SSH-avainta. Avainkirjautumisen toiminta on todettu, mutta palvelimen salasanakirjautumisen estoa ei ole erikseen vahvistettu.",
+  "replication": "B-palvelimelta tarkistettiin Slave_IO_Running: Yes, Slave_SQL_Running: Yes ja Replicate_Do_Table: jlweek2.counter. Kysely SHOW DATABASES LIKE 'jlweek5' ei palauttanut tietokantaa. Replikaatio on rajattu vanhaan laskuritauluun, joten chatin jlweek5-tietokanta ei replikoidu B:lle. Chat tallentaa viestit A-palvelimen paikalliseen MariaDB-tietokantaan. A:n laskurin muutoksen näkyminen B:llä tarkistettiin selaimessa.",
+  "lesson": "Ensimmäinen julkaisu epäonnistui SSH-avaimen valmistelussa virheeseen error in libcrypto. SSH-salaisuuksien arvojen korjaamisen ja ajon uusimisen jälkeen julkaisu onnistui. Opin myös, että GitHub ei näytä tallennetun salaisuuden arvoa muokkauskentässä: tyhjä kenttä ei yksin tarkoita, että salaisuus puuttuisi. Tahallisesti väärä testi osoitti, että testivirhe estää deploy-työn suorittamisen.",
   "checks": [
-    {"id": "chat", "name": "Julkinen chat ja paikallisen mallin vastaus", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "history", "name": "Historia säilyy sivun päivityksessä ja on MariaDB:ssä", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "sessions", "name": "Erillinen yksityinen selainistunto alkaa tyhjänä", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "ports", "name": "Ollama ja sovellus eivät vastaa julkisissa porteissa", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "deploy1", "name": "Ensimmäinen onnistunut automaattinen julkaisu", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "blocked", "name": "Rikkoutuva testi estää julkaisun", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "deploy2", "name": "Toinen onnistunut julkaisu, eri commit", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "pull_request", "name": "Pull request ajaa lintin ja testit ilman julkaisua", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "reboot", "name": "Chat ja Ollama toimivat A:n uudelleenkäynnistyksen jälkeen", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "earlier", "name": "Viikkojen 2, 3 ja 4 sivut toimivat yhä", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "subpath", "name": "Sivu, CSS, JavaScript ja API toimivat /viikko5/-polussa", "status": "tekemättä", "details": "", "url": ""},
-    {"id": "secrets", "name": "Käyttäjät, rajatut oikeudet ja salaisuuksien tarkistus", "status": "tekemättä", "details": "", "url": ""}
+    {
+      "id": "chat",
+      "name": "Julkinen chat ja paikallisen mallin vastaus",
+      "status": "hyväksytty",
+      "details": "Julkisessa chatissa lähetettiin viesti ja saatiin vastaus paikalliselta mallilta. Palvelinlokissa POST /viikko5/api/chat palautti HTTP 200. Käytössä oleva paikallinen malli on qwen2.5:0.5b.",
+      "url": "http://193.166.24.87/viikko5/"
+    },
+    {
+      "id": "history",
+      "name": "Historia säilyy sivun päivityksessä ja on MariaDB:ssä",
+      "status": "hyväksytty",
+      "details": "Keskustelun viestit säilyivät selaimen F5-päivityksessä ja palvelimen uudelleenkäynnistyksen jälkeen. MariaDB:n jlweek5.messages-taulun tarkistuksessa oli 4 viestiä ja 2 erillistä conversation_id-arvoa. Historian API GET /viikko5/api/messages palautti HTTP 200.",
+      "url": "http://193.166.24.87/viikko5/"
+    },
+    {
+      "id": "sessions",
+      "name": "Erillinen yksityinen selainistunto alkaa tyhjänä",
+      "status": "hyväksytty",
+      "details": "Chat avattiin erillisessä yksityisessä selainistunnossa. Aiempi keskustelu ei näkynyt siellä, ja uuden istunnon keskustelu pysyi erillisenä tavallisen selainikkunan keskustelusta. Tietokannasta löytyi 2 erillistä keskustelutunnistetta.",
+      "url": "http://193.166.24.87/viikko5/"
+    },
+    {
+      "id": "ports",
+      "name": "Ollama ja sovellus eivät vastaa julkisissa porteissa",
+      "status": "hyväksytty",
+      "details": "Windowsin Test-NetConnection-testissä osoitteen 193.166.24.87 portti 80 antoi TcpTestSucceeded: True. Portit 11434 ja 18505 antoivat TcpTestSucceeded: False. Palvelimen ss-tulosteessa Ollama kuunteli osoitteessa 127.0.0.1:11434 ja Gunicorn osoitteessa 127.0.0.1:18505. Sovellusta käytetään julkisesti Nginxin kautta portissa 80.",
+      "url": ""
+    },
+    {
+      "id": "deploy1",
+      "name": "Ensimmäinen onnistunut automaattinen julkaisu",
+      "status": "hyväksytty",
+      "details": "GitHub Actionsin test- ja deploy-työt onnistuivat. Julkaistu commit oli 870aefea1d729d3aada734d54437f9a8089c59d3. Julkinen health palautti status: ok ja saman commit-tunnisteen. PowerShellin vertailu paikalliseen HEAD-versioon palautti True.",
+      "url": "https://github.com/julaakso25/jlinux-viikko5/actions/runs/46272861366"
+    },
+    {
+      "id": "blocked",
+      "name": "Rikkoutuva testi estää julkaisun",
+      "status": "hyväksytty",
+      "details": "Commitissa f5b9a67 lisättiin tarkoituksella testi tests/test_ci_gate_demo.py, joka odotti health-reitiltä tilakoodia 503. Reitti palautti 200, joten testi epäonnistui odotetusti. Lint onnistui. Pytestin tulos oli 1 failed ja 42 passed. Deploy-työ ohitettiin, joten rikkoutunutta committia ei julkaistu.",
+      "url": "https://github.com/julaakso25/jlinux-viikko5/actions/runs/46277141348"
+    },
+    {
+      "id": "deploy2",
+      "name": "Toinen onnistunut julkaisu, eri commit",
+      "status": "hyväksytty",
+      "details": "Tahallinen testivirhe kumottiin git revert -komennolla ja korjaus lähetettiin main-haaraan. Test- ja deploy-työt onnistuivat commitille 0f31d1e9a2bcc9a506a5251c1d9d577dc62ab3b4. Julkinen health palautti status: ok ja tämän saman SHA:n. PowerShellin vertailu palautti True. Commit on eri kuin ensimmäisessä onnistuneessa julkaisussa.",
+      "url": "https://github.com/julaakso25/jlinux-viikko5/actions/runs/46279600826"
+    },
+    {
+      "id": "pull_request",
+      "name": "Pull request ajaa lintin ja testit ilman julkaisua",
+      "status": "hyväksytty",
+      "details": "Haarasta verify-pr-pipeline avattiin pull request #1 main-haaraan. Pull requestin Actions-ajo #5 onnistui. Lint ja testit suoritettiin, ja deploy ohitettiin pull request -tapahtumassa. PR yhdistettiin mainiin, minkä jälkeen myös mergen käynnistämä main-haaran ajo #6 onnistui.",
+      "url": "https://github.com/julaakso25/jlinux-viikko5/actions/runs/46281147540"
+    },
+    {
+      "id": "reboot",
+      "name": "Chat ja Ollama toimivat A:n uudelleenkäynnistyksen jälkeen",
+      "status": "hyväksytty",
+      "details": "A-palvelin käynnistettiin uudelleen. Boot-ID ennen käynnistystä oli de1eaa74-e6b4-45ae-8844-0bcd99a7f341 ja sen jälkeen 2c514a4f-d54a-4699-a923-e0a4759d4493. Palvelut jlinux-week5.service, ollama.service, nginx.service ja mariadb.service olivat active ilman käsin tehtyä käynnistystä. Chat ja Ollama olivat enabled. Health palautti status: ok ja commitin f304d2779b405ba9aa51f6a43c33fdf6d713f59e. Vanha keskustelu säilyi, ja uusi chat-pyyntö onnistui uudelleenkäynnistyksen jälkeen.",
+      "url": "http://193.166.24.87/viikko5/health"
+    },
+    {
+      "id": "earlier",
+      "name": "Viikkojen 2, 3 ja 4 sivut toimivat yhä",
+      "status": "hyväksytty",
+      "details": "Uudelleenkäynnistyksen jälkeen tarkistettiin A:n /viikko2/ ja /viikko3/ sekä B:n /viikko4/. Sivut toimivat edelleen. A:n viikon 2 laskurin muutos näkyi myös B:n viikon 4 sivulla sen päivittämisen jälkeen.",
+      "url": "http://193.166.24.105/viikko4/"
+    },
+    {
+      "id": "subpath",
+      "name": "Sivu, CSS, JavaScript ja API toimivat /viikko5/-polussa",
+      "status": "hyväksytty",
+      "details": "Palvelinlokissa /viikko5/, /viikko5/static/chat.css, /viikko5/static/chat.js ja /viikko5/api/messages palauttivat HTTP 200. Myös POST /viikko5/api/chat palautti HTTP 200. Näissä tarkistetuissa pyynnöissä ei ollut 404-virheitä.",
+      "url": "http://193.166.24.87/viikko5/"
+    },
+    {
+      "id": "secrets",
+      "name": "Käyttäjät, rajatut oikeudet ja salaisuuksien tarkistus",
+      "status": "hyväksytty",
+      "details": "Kerätyistä palvelintodisteista tarkistettiin User=jlweek5 ja Group=jlweek5 sekä käyttäjän kirjautumiskuori /usr/sbin/nologin. Ympäristötiedoston /etc/jlinux-week5/app.env omistaja on root:jlweek5 ja oikeudet 0640. Sen hakemiston oikeudet ovat 0750. Käytössä olevan julkaisuhakemiston omistaja on root:jlweek5 ja oikeudet 0750, joten sovelluskäyttäjällä ei ole siihen kirjoitusoikeutta. Tietokantakäyttäjällä jlweek5@localhost on SELECT- ja INSERT-oikeudet jlweek5-tietokantaan. Julkisissa palvelintodisteissa ei näytetä ympäristötiedoston sisältöä tai yksityistä SSH-avainta, ja tietokannan tunnistautumistiedot on peitetty.",
+      "url": "http://193.166.24.87/viikko5/docs/"
+    }
   ]
 }
-
