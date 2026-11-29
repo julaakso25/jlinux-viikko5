@@ -50,3 +50,5 @@ Sovellus käyttää ei-kirjautuvaa `jlweek5`-Linux-käyttäjää ja saman nimist
 
 Nginx välittää `/viikko5/`-polun localhostiin. Nykyiset sivustot säilytetään. Ollama kuuntelee vain `127.0.0.1:11434` ja sovellus oletuksena `127.0.0.1:18505`. Todennettavat testit, resurssit, SSH-ratkaisu ja replikaation rajaus dokumentoidaan sivulla `/viikko5/docs/`.
 
+
+Pull requests are tested before deployment.
