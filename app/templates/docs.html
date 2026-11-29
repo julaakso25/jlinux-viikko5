@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLinux · viikon 5 dokumentaatio</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}"></head>
+<body><main class="shell">
+<p class="eyebrow">JLINUX · VIIKKO 5</p><h1>Toteutus ja testitulokset</h1>
+<p><a href="{{ url_for('index') }}">Avaa chat</a> ·
+{% if repository %}<a href="{{ repository }}">Julkinen GitHub-repositorio</a> ·
+<a href="{{ repository }}/actions">Actions-ajot</a> ·{% endif %}
+<a href="{{ url_for('health') }}">Health ja käynnissä oleva SHA</a></p>
+<p>Käynnissä olevan version commit: <code>{{ commit }}</code>.</p>
+
+<h2>Pyynnön kulku</h2>
+<p>Selain lähettää pyynnön A-palvelimen Nginxille polkuun /viikko5/.
+Nginx välittää saman polun Gunicornille osoitteeseen 127.0.0.1 (valittu sovellusportti).
+Flask tallentaa viestit Unix-socketin kautta paikalliseen MariaDB:n jlweek5-tietokantaan ja pyytää vastauksen
+paikalliselta Ollamalta osoitteesta 127.0.0.1:11434. Ulkoista mallipalvelua ei käytetä.</p>
+<p>Istunto tunnistetaan allekirjoitetulla, vain /viikko5-polkuun kuuluvalla istuntoevästeellä.
+Eväs­teessä on satunnainen keskustelutunniste; itse viestit ovat tietokannassa.
+Erillinen selainistunto saa uuden tunnisteen. Sivun päivittäminen lukee saman keskustelun.
+Uusi keskustelu vaihtaa tunnisteen; se ei poista vanhoja tietokantarivejä.</p>
+
+<h2>CI ja automaattinen julkaisu</h2>
+<p>Jokainen push ja pull request ajaa Ruffin sekä pytest-testit. Testit korvaavat
+tietokannan ja mallin testituplilla. Deploy-työ riippuu test-työstä (needs: test)
+ja suoritetaan vain main-haaran push-tapahtumassa, kun testit onnistuvat.</p>
+<p>Julkaisu siirtää juuri testatun commitin SSH:n kautta, asentaa riippuvuudet omaan
+virtuaaliympäristöön ja päivittää repositorion Nginx-snippetin sekä systemd-yksikön.
+Nginx-asetus testataan ennen reloadia. Vain jlinux-week5.service käynnistetään uudelleen;
+MariaDB:tä tai aiempien viikkojen sovelluksia ei käynnistetä uudelleen.
+Health tarkistetaan sekä palvelimelta että GitHubin runnerilta: vastauksen on oltava
+onnistunut ja SHA:n täsmälleen sama kuin github.sha. Palvelinpuolen aktivoinnin
+epäonnistuessa skripti yrittää palauttaa edellisen viikon 5 version.</p>
+
+<h2>Nginx, käyttäjät ja tiedostot</h2>
+<p>Olemassa olevan sivuston server-lohkoon lisätään yksi include:
+<code>/etc/nginx/snippets/jlinux-week5.conf</code>. Muita location-lohkoja ei korvata.
+Alipolku säilyy proxy_pass-pyynnössä, ja sivun staattiset tiedostot ja API käyttävät /viikko5/-alkua.</p>
+<dl>
+<dt>Linux-sovelluskäyttäjä</dt><dd>jlweek5, /usr/sbin/nologin. Systemd käyttää User=jlweek5 ja Group=jlweek5.</dd>
+<dt>Tietokantakäyttäjä</dt><dd>jlweek5@localhost, vain SELECT ja INSERT tietokantaan jlweek5.
+Skeeman ylläpito tehdään erikseen ylläpitäjän oikeuksilla.</dd>
+<dt>Koodi ja asetukset</dt><dd>/opt/jlinux-week5/releases sisältää julkaisut. Current-symbolinen linkki
+osoittaa käytössä olevaan julkaisuun. Valmiin julkaisun omistaa root:jlweek5;
+sovellus voi lukea ja suorittaa koodia, mutta ei muuttaa sitä.</dd>
+<dt>Salaisuudet</dt><dd>/etc/jlinux-week5/app.env on root:jlweek5 ja 0640; hakemisto on 0750.
+Tietokantasalasana ja pysyvä istunnon allekirjoitusavain luodaan palvelimella.
+GitHub Actions käyttää erillistä SSH-avainta sekä SERVER_HOST-, SERVER_USER-,
+SSH_PRIVATE_KEY- ja SSH_KNOWN_HOSTS-salaisuuksia. Avainta tai ympäristötiedostoa ei commitoida.</dd>
+<dt>SSH-yhteyden suojaus</dt><dd>{{ results.ssh_policy }}</dd>
+</dl>
+
+<h2>Malli ja resurssit</h2>
+<p>Malli: <code>{{ model_name }}</code>. Mallin pieni koko sopii harjoituksen CPU-palvelimeen
+paremmin kuin monen miljardin parametrin malli. Sovellus käsittelee yhden mallipyynnön kerrallaan,
+rajaa kontekstin 2048 tokeniin ja vastauksen enintään 192 tokeniin.
+Muistin todellinen käyttö todennetaan mallin ollessa ladattuna.</p>
+<p>{{ results.resources }}</p>
+<h2>Viikon 4 replikaatio</h2><p>{{ results.replication }}</p>
+<p>Viikon 4 verkkotiedostojen varmistus ei sellaisenaan varmista uutta chat-tietokantaa.
+Replikaatio ja varmuuskopiointi ovat eri asioita.</p>
+
+<h2>Testitulokset</h2><p>{{ results.tested_at }}</p>
+<table><thead><tr><th>Tarkistus</th><th>Tulos ja havainto</th></tr></thead><tbody>
+{% for result in results.checks %}<tr><td>{{ result.name }}</td><td>
+<strong{% if result.status != 'hyväksytty' %} class="pending"{% endif %}>{{ result.status }}</strong>
+<p>{{ result.details }}</p>
+{% if result.url.startswith('https://github.com/') %}<a class="proof" href="{{ result.url }}">Todiste: GitHub Actions -ajo</a>{% endif %}
+</td></tr>{% endfor %}</tbody></table>
+
+<h2>Palvelimelta kerätyt todisteet</h2><p>Tiedostojen oikeudet näytetään ilman ympäristötiedoston sisältöä.
+MariaDB:n tunnistautumistiiviste poistetaan SHOW GRANTS -tulosteesta.</p>
+<pre>{{ evidence }}</pre>
+<h2>Ongelma ja ratkaisu tai opittu asia</h2><p>{{ results.lesson }}</p>
+</main></body></html>
+

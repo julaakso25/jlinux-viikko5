@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JLinux · paikallinen chat</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+  <script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+</head>
+<body>
+<main class="shell">
+  <header><div><p class="eyebrow">JLINUX · VIIKKO 5</p><h1>Paikallinen chat</h1>
+    <p class="muted">{{ model_name }} · Keskustelu säilyy sivua päivittäessä.</p></div>
+    <a href="{{ url_for('docs') }}">Dokumentaatio ↗</a></header>
+  <section id="messages" aria-label="Keskustelu" aria-live="polite"></section>
+  <p id="status" role="status">Ladataan keskustelua…</p>
+  <form id="chat-form">
+    <label for="message">Viestisi</label>
+    <textarea id="message" name="message" rows="3" maxlength="2000" required
+      placeholder="Kirjoita lyhyt kysymys…"></textarea>
+    <div class="actions"><button type="button" id="new-chat">Uusi keskustelu</button>
+      <button type="submit" id="send">Lähetä viesti</button></div>
+  </form>
+  <p class="fine">Kurssin julkinen harjoitussovellus. Älä kirjoita salasanoja tai henkilötietoja.
+    Pieni kielimalli voi vastata virheellisesti.</p>
+</main>
+</body>
+</html>
+

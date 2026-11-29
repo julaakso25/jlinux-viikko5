@@ -1,0 +1,26 @@
+[Unit]
+Description=JLinux Week 5 local chat
+After=network.target mariadb.service ollama.service
+
+[Service]
+Type=simple
+User=jlweek5
+Group=jlweek5
+WorkingDirectory=/opt/jlinux-week5/current
+EnvironmentFile=/etc/jlinux-week5/app.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/jlinux-week5/current/.venv/bin/gunicorn --bind 127.0.0.1:__APP_PORT__ --workers 1 --threads 4 --timeout 180 --graceful-timeout 20 --access-logfile - --error-logfile - app:create_app()
+Restart=on-failure
+RestartSec=3
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
+

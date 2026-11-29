@@ -1,0 +1,12 @@
+Paikallinen tarkistus 2026-11-29
+Python 3.12.14
+pytest: 42 testiä hyväksytty. Tietokanta ja malli korvattu testituplilla.
+Ruff: kaikki tarkistukset hyväksytty.
+Bash: kolmen asennusskriptin ja ohjeen 14 Bash-lohkon syntaksi hyväksytty.
+JavaScript: node --check hyväksytty.
+Python 3.10: riippuvuuksien yhteensopiva ratkaisu tarkistettu pipin dry-runilla.
+Ohjeen tarkoituksella rikkoutuva testi: lint onnistui ja pytest epäonnistui odotetusti.
+
+Tämä ei ole näyttö cPouta-asennuksesta tai GitHub Actions -ajoista.
+Asennus, oikea MariaDB/Ollama-yhteys, julkinen saavutettavuus, Actions-julkaisut
+ja reboot-testi on suoritettava ohjeen mukaan ja tulokset kirjattava dokumentaatioon.

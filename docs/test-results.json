@@ -1,0 +1,22 @@
+{
+  "tested_at": "Täydennä testauspäivä ja kellonaika",
+  "resources": "Täydennä RAM, käytettävissä oleva muisti mallin ollessa ladattu, levyn koko ja vapaa tila. Kerro mahdollisesta swapista tai instanssin koon muutoksesta.",
+  "ssh_policy": "Täydennä toteutunut SSH-ratkaisu ja varmista salasanakirjautumisen tila. Ohjeen ratkaisu: GitHubin ylläpitämä runner, A:n TCP/22 avoinna vaihtuville runner-osoitteille, vain avainkirjautuminen ja erillinen CI-avain. Ubuntu-tunnuksen sudo-oikeuksien vuoksi avain on ylläpito-oikeuksinen.",
+  "replication": "Tarkista B:ltä: aiemman viikon 4 asetuksissa replicate_do_table=jlweek2.counter. Jos tämä on yhä voimassa, jlweek5-tietokanta ei replikoidu B:lle. Älä merkitse asiaa tarkistetuksi ennen tarkistusta.",
+  "lesson": "Kirjoita yksi itse todettu ongelma ja sen ratkaisu tai asia, jonka opit.",
+  "checks": [
+    {"id": "chat", "name": "Julkinen chat ja paikallisen mallin vastaus", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "history", "name": "Historia säilyy sivun päivityksessä ja on MariaDB:ssä", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "sessions", "name": "Erillinen yksityinen selainistunto alkaa tyhjänä", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "ports", "name": "Ollama ja sovellus eivät vastaa julkisissa porteissa", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "deploy1", "name": "Ensimmäinen onnistunut automaattinen julkaisu", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "blocked", "name": "Rikkoutuva testi estää julkaisun", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "deploy2", "name": "Toinen onnistunut julkaisu, eri commit", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "pull_request", "name": "Pull request ajaa lintin ja testit ilman julkaisua", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "reboot", "name": "Chat ja Ollama toimivat A:n uudelleenkäynnistyksen jälkeen", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "earlier", "name": "Viikkojen 2, 3 ja 4 sivut toimivat yhä", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "subpath", "name": "Sivu, CSS, JavaScript ja API toimivat /viikko5/-polussa", "status": "tekemättä", "details": "", "url": ""},
+    {"id": "secrets", "name": "Käyttäjät, rajatut oikeudet ja salaisuuksien tarkistus", "status": "tekemättä", "details": "", "url": ""}
+  ]
+}
+
